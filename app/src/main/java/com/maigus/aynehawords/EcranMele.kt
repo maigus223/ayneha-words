@@ -91,6 +91,7 @@ fun EcranMele(retour: () -> Unit) {
 @Composable
 internal fun PartieMele(grille: GrilleMots, niveau: NiveauMele, onRejouer: () -> Unit, onChanger: () -> Unit) {
     val r = LocalReglages.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val c = Teinte
     val tf = rememberAynehaTypeface()
     val trouves = remember(grille) { mutableStateListOf<Trace.Trouve>() }
@@ -118,7 +119,10 @@ internal fun PartieMele(grille: GrilleMots, niveau: NiveauMele, onRejouer: () ->
                 "${grille.placements.size} mots trouvés en ${duree(secondes)}",
                 if (nouveauRecord) "Nouveau record de temps !" else "Meilleur temps : ${duree(ancien.toLong())}",
             ),
-            onRejouer = onRejouer, onChanger = onChanger
+            onRejouer = onRejouer, onChanger = onChanger,
+            onPartager = {
+                Partage.partagerGrille(context, grille, niveau, trouves.map { it.placement }, secondes, r)
+            }
         )
         return
     }

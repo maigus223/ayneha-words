@@ -13,7 +13,7 @@ transcription, même police `ayneha_pro.ttf`, même thème bleu nuit et orange).
 2. Laisser Gradle se synchroniser (AGP 8.1.4, Kotlin 1.9.22, Compose BOM 2024.02.00, Gradle 8.4, JDK 17).
 3. **Build → Clean Project**, puis lancer sur un téléphone (Android 8.0 / API 26 minimum).
 
-Paquet : `com.maigus.aynehawords` - version 1.0.0 (versionCode 1).
+Paquet : `com.maigus.aynehawords` - version 1.1.0 (versionCode 2).
 
 ## Les jeux
 
@@ -22,6 +22,7 @@ Paquet : `com.maigus.aynehawords` - version 1.0.0 (versionCode 1).
 | Accueil | Tient sur un écran : petite grille (logo), « AYNEHA Words », Mot mélangé, Mot mêlé, Mes trophées, À propos, Réglages, « By MAIGUS » |
 | Mot mélangé | Le sens du mot est donné, ses lettres AYNEHA sont mélangées : on les touche pour les remettre dans l'ordre, de droite à gauche. Série de 10 mots, 10 points par mot (moins 3 par indice). Niveaux : Facile (2-3 lettres), Moyen (4-5), Difficile (6 et plus) |
 | Mot mêlé | Des mots AYNEHA sont cachés dans une grille. On les trace du doigt depuis leur première lettre : de droite à gauche, de haut en bas, ou en diagonale (vers le bas, de droite à gauche). Débutant 6×6 (4 mots, sans diagonale), Moyen 8×8 (6 mots), Expert 10×10 (8 mots). Un mot tracé à l'envers n'est pas validé : l'appli rappelle le sens de lecture |
+| Partager la grille | À la fin d'un mot mêlé : image de toute la grille, chaque mot trouvé surligné de sa couleur, avec la liste des mots (AYNEHA, transcription, sens) |
 | Trophée | Quand un mot est trouvé et bien tracé, sa **transcription** et son **sens** apparaissent comme un trophée (carte animée, rayons de soleil). Bouton « Partager » : image du trophée |
 | Mes trophées | La collection des mots trouvés, par thème, avec la progression (ex. 37 sur 399) |
 | Réglages | Thème (automatique, clair, sombre), pseudo et horodatage des images partagées |
@@ -33,15 +34,15 @@ d'AYNEHA School).
 
 ## Les mots (`Mots.kt`)
 
-Fichier généré à partir des documents de l'auteur :
+Fichier généré à partir du lexique de référence de l'auteur, « LEXIQUE-GLOBAL-LATIN-SONGHAY-04-AYNEHA »
+(lexique 04, décembre 2026) : environ 1 030 mots, en 31 thèmes (ceux du lexique, plus « Localités du Mali »).
 
-- « Lexique globale PDF AYNEHA ECOLE » : vrais mots songhay (le mot récent « dictée » est retiré) ;
-- « Chiffres (Songhay) en toutes lettres » : seulement les nombres écrits en un seul mot ;
-- « Patronymes Songhay TRANSCRITS ».
-
-Le vocabulaire des réglages des applis (approximations informatiques) n'est **pas** utilisé.
-Les expressions en plusieurs mots (ex. « kani baani ») sont écartées. Les mots de même écriture
-sont fusionnés : tous leurs sens s'affichent ensemble (ex. kaarey : crocodile, blanc).
+- L'écriture AYNEHA de chaque mot est celle du lexique 04 (aucun recalcul).
+- Les variantes écrites ensemble (« cɛrɛ, baakaw ») deviennent des mots séparés.
+- Les verbes sont donnés sans « ka » (« ka ŋaa » -> « ŋaa »).
+- Les expressions en plusieurs mots et les noms avec un trait d'union sont écartés : une case = une lettre.
+- Le thème « Lexique informatique » (approximations des applis) n'est **pas** utilisé.
+- Les mots de même écriture sont fusionnés : tous leurs sens s'affichent ensemble.
 
 ## Tests
 

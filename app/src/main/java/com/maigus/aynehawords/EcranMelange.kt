@@ -291,7 +291,10 @@ internal fun PartieMelange(serie: List<Mot>, cleRecord: String, onRejouer: () ->
 
 /** Écran de fin de partie (commun aux deux jeux). */
 @Composable
-fun Fin(titre: String, lignes: List<String>, onRejouer: () -> Unit, onChanger: () -> Unit) {
+fun Fin(
+    titre: String, lignes: List<String>, onRejouer: () -> Unit, onChanger: () -> Unit,
+    onPartager: (() -> Unit)? = null,
+) {
     val c = Teinte
     Column(
         Modifier
@@ -307,6 +310,10 @@ fun Fin(titre: String, lignes: List<String>, onRejouer: () -> Unit, onChanger: (
         Spacer(Modifier.height(12.dp))
         lignes.forEach { Text(it, color = c.texte, fontSize = 17.sp, textAlign = TextAlign.Center) }
         Spacer(Modifier.height(24.dp))
+        if (onPartager != null) {
+            Bouton("Partager la grille", onPartager, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+        }
         Bouton("Rejouer", onRejouer, Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
         BoutonSecondaire("Changer de thème ou de niveau", onChanger, Modifier.fillMaxWidth())

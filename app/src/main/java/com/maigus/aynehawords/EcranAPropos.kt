@@ -55,7 +55,8 @@ fun EcranAPropos(retour: () -> Unit) {
             TitreSection("Les mots")
             Paragraphe(
                 "Tous les mots sont de vrais mots songhay (songhay de Gao), choisis et transcrits par l'auteur : " +
-                    "la vie de tous les jours, les nombres et les noms de famille songhay."
+                    "la vie de tous les jours, les verbes, les nombres, les noms de famille songhay et les localités du Mali. " +
+                    "Ils viennent du lexique de référence de l'auteur (lexique 04), avec leur écriture AYNEHA."
             )
 
             TitreSection("Confidentialité")

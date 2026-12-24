@@ -208,4 +208,112 @@ object Partage {
         }
         return bmp
     }
+
+    /**
+     * Image de toute la grille du mot mêlé (version 1.1.0) : la grille avec chaque mot trouvé surligné
+     * de sa couleur, puis la liste des mots (couleur, AYNEHA, transcription, sens).
+     * Même charte que les autres images : fond blanc, « AYNEHA Words » en orange #FF6600,
+     * pseudo et horodatage (facultatifs) en bas.
+     */
+    fun partagerGrille(
+        context: Context, grille: GrilleMots, niveau: NiveauMele, trouves: List<Placement>,
+        secondes: Long, reglages: Reglages,
+    ) {
+        envoyer(context, dessinerGrille(context, grille, niveau, trouves, secondes, reglages.pseudo.trim(), reglages.horodatage))
+    }
+
+    private val COULEURS_MOTS = intArrayOf(
+        0xFFF07C22.toInt(), 0xFF3E9A72.toInt(), 0xFF2F6FB0.toInt(), 0xFFB0428C.toInt(),
+        0xFFC9A227.toInt(), 0xFFD9534F.toInt(), 0xFF6A5ACD.toInt(), 0xFF2A9DB0.toInt(),
+    )
+
+    fun dessinerGrille(
+        context: Context, grille: GrilleMots, niveau: NiveauMele, trouves: List<Placement>,
+        secondes: Long, pseudo: String, horodatage: Boolean,
+    ): Bitmap {
+        val police = ResourcesCompat.getFont(context, R.font.ayneha_pro) ?: Typeface.DEFAULT
+        val titre = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ORANGE_PARTAGE; textSize = 54f; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        val sousTitre = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF6B6B6B.toInt(); textSize = 32f }
+        val lettre = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = police; color = Color.BLACK }
+        val ayListe = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = police; color = Color.BLACK; textSize = 70f }
+        val latin = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ORANGE_PARTAGE; textSize = 38f; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        val sens = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF222222.toInt(); textSize = 30f }
+        val pied = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF6B6B6B.toInt(); textSize = 32f }
+        val traitGris = Paint().apply { color = 0xFFDDDDDD.toInt(); strokeWidth = 2f; style = Paint.Style.STROKE }
+
+        val n = grille.taille
+        val cote = (LARGEUR - 2 * MARGE) / n
+        val hautGrille = 200f
+        val hauteurLigneMot = 120f
+        val textesPied = listOfNotNull(
+            pseudo.takeIf { it.isNotEmpty() },
+            if (horodatage) SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(Date()) else null
+        )
+        val hauteur = (hautGrille + cote * n + 50f + trouves.size * hauteurLigneMot + (if (textesPied.isEmpty()) 40f else 130f)).toInt()
+
+        val bmp = Bitmap.createBitmap(LARGEUR, hauteur, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.WHITE)
+        fun centre(t: String, p: Paint, y: Float) = c.drawText(t, (LARGEUR - p.measureText(t)) / 2f, y, p)
+        centre("AYNEHA Words", titre, 96f)
+        val temps = "%d:%02d".format(secondes / 60, secondes % 60)
+        centre("Mot mêlé · ${niveau.nom} ${n}×${n} · ${trouves.size} mots trouvés sur ${grille.placements.size} · $temps", sousTitre, 150f)
+
+        // Surlignage des mots trouvés (bandes de couleur transparentes)
+        trouves.forEachIndexed { i, p ->
+            val coul = COULEURS_MOTS[i % COULEURS_MOTS.size]
+            val bande = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = (coul and 0x00FFFFFF) or 0x55000000
+                strokeWidth = cote * 0.78f; strokeCap = Paint.Cap.ROUND
+            }
+            val a = p.cases.first(); val b = p.cases.last()
+            c.drawLine(
+                MARGE + (a.col + 0.5f) * cote, hautGrille + (a.ligne + 0.5f) * cote,
+                MARGE + (b.col + 0.5f) * cote, hautGrille + (b.ligne + 0.5f) * cote, bande
+            )
+        }
+        // Cases et lettres
+        val rect = android.graphics.Rect()
+        for (l in 0 until n) for (col in 0 until n) {
+            val x0 = MARGE + col * cote; val y0 = hautGrille + l * cote
+            c.drawRect(x0, y0, x0 + cote, y0 + cote, traitGris)
+            val s = Ayneha.str(grille.lettres[l][col])
+            lettre.textSize = cote * 0.62f
+            lettre.getTextBounds(s, 0, s.length, rect)
+            val trop = maxOf(rect.width() / (cote * 0.86f), rect.height() / (cote * 0.86f))
+            if (trop > 1f) { lettre.textSize /= trop; lettre.getTextBounds(s, 0, s.length, rect) }
+            c.drawText(s, x0 + (cote - rect.width()) / 2f - rect.left, y0 + (cote - rect.height()) / 2f - rect.top, lettre)
+        }
+
+        // Liste des mots trouvés : couleur et AYNEHA à droite, transcription et sens à gauche
+        var y = hautGrille + cote * n + 50f
+        trouves.forEachIndexed { i, p ->
+            val coul = Paint().apply { color = COULEURS_MOTS[i % COULEURS_MOTS.size] }
+            c.drawRoundRect(LARGEUR - MARGE - 16f, y + 18f, LARGEUR - MARGE, y + 70f, 4f, 4f, coul)
+            val v = Ayneha.visuel(p.mot.points)
+            ayListe.textSize = 70f
+            val maxAy = LARGEUR * 0.45f
+            if (ayListe.measureText(v) > maxAy) ayListe.textSize *= maxAy / ayListe.measureText(v)
+            ayListe.getTextBounds(v, 0, v.length, rect)
+            c.drawText(v, LARGEUR - MARGE - 32f - ayListe.measureText(v), y + 44f - rect.exactCenterY(), ayListe)
+            c.drawText(p.mot.latin, MARGE, y + 44f, latin)
+            val s = p.mot.sens.joinToString(" - ")
+            var t = s
+            while (t.length > 3 && sens.measureText(t) > LARGEUR * 0.45f) t = t.dropLast(2)
+            c.drawText(if (t == s) t else t.trimEnd() + "…", MARGE, y + 90f, sens)
+            y += hauteurLigneMot
+        }
+
+        if (textesPied.isNotEmpty()) {
+            val yp = hauteur - 50f
+            c.drawLine(MARGE, yp - 50f, LARGEUR - MARGE, yp - 50f, Paint().apply { color = 0xFFDDDDDD.toInt(); strokeWidth = 2f })
+            if (pseudo.isNotEmpty()) c.drawText(pseudo, LARGEUR - MARGE - pied.measureText(pseudo), yp, pied)
+            if (horodatage) c.drawText(textesPied.last(), MARGE, yp, pied)
+        }
+        return bmp
+    }
 }
